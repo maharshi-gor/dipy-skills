@@ -1,0 +1,100 @@
+# Hierarchical agent skills
+
+Small [agentskills.io](https://agentskills.io/specification) skills. Each one declares which other skills it invokes while doing its job. Some invoke nothing and only provide information.
+
+## Layout
+
+```
+skills/
+  api-changes/SKILL.md               top-level, invokes nothing
+  check-tutorials/SKILL.md           top-level, invokes nothing
+  clarify/SKILL.md                   top-level, invokes code-map
+  code-map/SKILL.md                  top-level, invokes nothing (does work, no deps)
+  code-style/SKILL.md                top-level, invokes nothing (rules + style commands)
+  develop/SKILL.md                   top-level, invokes clarify develop/reuse test-design code-style prune check-tutorials api-changes code-map
+  develop/reuse/SKILL.md             nested in develop, invokes code-map
+  prune/SKILL.md                     top-level, invokes nothing
+  review/SKILL.md                    top-level, invokes develop/reuse test-design code-style prune check-tutorials api-changes
+  test-design/SKILL.md               top-level, invokes nothing
+  pr-prepare/SKILL.md                top-level, invokes review pr-prepare/commit-style
+  pr-prepare/commit-style/SKILL.md   nested in pr-prepare, info-only
+  pr-submit/SKILL.md                 top-level, invokes pr-prepare pr-prepare/commit-style
+templates/SKILL.md
+scripts/check_skills.py
+README.md
+```
+
+## Invoke graph
+
+```mermaid
+graph TD
+  develop --> clarify
+  develop --> reuse["develop/reuse"]
+  develop --> test-design
+  develop --> code-style
+  develop --> prune
+  develop --> check-tutorials
+  develop --> api-changes
+  develop --> code-map
+  clarify --> code-map
+  reuse --> code-map
+  review --> reuse
+  review --> test-design
+  review --> code-style
+  review --> prune
+  review --> check-tutorials
+  review --> api-changes
+  pr-prepare --> review
+  pr-prepare --> commit-style["pr-prepare/commit-style (info)"]
+  pr-submit --> pr-prepare
+  pr-submit --> commit-style
+```
+
+## Rules
+
+1. Top-level `skills/<name>/` is an entry point: a user or another vertical starts from it directly. Agents discover only these.
+2. Nested `skills/<owner>/<name>/` belongs to the owner's vertical and only makes sense inside it. It is not discovered and is reached by path. Other skills may still reference it by path, e.g. `review` invokes `develop/reuse`.
+3. Default to flat. Nest a skill only when it is meaningless outside its owner. When people want to start from a nested skill directly, move it to the top level; `scripts/check_skills.py` then lists every reference to fix.
+4. `metadata.invokes` is a space-separated list of skill paths relative to `skills/`, e.g. `code-map` or `develop/reuse`. Use `""` when the skill invokes nothing (info-only or self-contained).
+5. The body has a `## Invokes` section with one bullet per entry: the `` `name` `` in backticks, then how to load it.
+   - Top-level target: "invoke skill `<name>`".
+   - Nested target: "read `<path>/SKILL.md`", where the path is relative to this skill's folder.
+   - Skills with empty `invokes` leave the section out.
+6. Folder name equals `name`. Names are unique across the whole tree.
+7. Each `SKILL.md` is at most 40 lines. There are no invoke cycles, and every nested skill is invoked by at least one skill. `scripts/check_skills.py` enforces rules 4-7.
+
+## Add a skill
+
+1. Decide top-level or nested (rule 3).
+2. Copy `templates/SKILL.md` to `skills/<name>/SKILL.md` or `skills/<owner>/<name>/SKILL.md`.
+3. Set `name` to the folder name.
+4. Fill `invokes` and the `## Invokes` bullets, or set `invokes: ""` and delete the section.
+5. Run `python scripts/check_skills.py`.
+
+## Install
+
+### omp
+
+Add the repo's `skills` folder to `~/.omp/agent/config.yml`:
+
+```yaml
+skills:
+  customDirectories:
+    - C:/Users/magor/devel/grg/dipy-skills/skills
+```
+
+New top-level skills appear automatically; nested ones stay private.
+
+### Claude Code
+
+Run this from the repo root:
+
+```powershell
+$t = "$HOME\.claude\skills"
+New-Item -ItemType Directory -Force -Path $t | Out-Null
+Get-ChildItem .\skills -Directory | ForEach-Object {
+  New-Item -ItemType Junction -Path (Join-Path $t $_.Name) -Target $_.FullName
+}
+```
+
+Nested skills come along inside their owner's junction, so relative paths like `../develop/reuse/SKILL.md` resolve.
