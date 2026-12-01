@@ -11,10 +11,11 @@ skills/
   clarify/SKILL.md                   top-level, invokes code-map
   code-map/SKILL.md                  top-level, invokes nothing (does work, no deps)
   code-style/SKILL.md                top-level, invokes nothing (rules + style commands)
-  develop/SKILL.md                   top-level, invokes clarify develop/reuse test-design code-style prune check-tutorials api-changes code-map
+  develop/SKILL.md                   top-level, invokes clarify develop/reuse develop/module-functions test-design code-style prune check-tutorials api-changes code-map
   develop/reuse/SKILL.md             nested in develop, invokes code-map
+  develop/module-functions/SKILL.md  nested in develop, invokes nothing
   prune/SKILL.md                     top-level, invokes nothing
-  review/SKILL.md                    top-level, invokes develop/reuse test-design code-style prune check-tutorials api-changes
+  review/SKILL.md                    top-level, invokes develop/reuse develop/module-functions test-design code-style prune check-tutorials api-changes
   test-design/SKILL.md               top-level, invokes nothing
   pr-prepare/SKILL.md                top-level, invokes review pr-prepare/commit-style
   pr-prepare/commit-style/SKILL.md   nested in pr-prepare, info-only
@@ -30,6 +31,7 @@ README.md
 graph TD
   develop --> clarify
   develop --> reuse["develop/reuse"]
+  develop --> modfn["develop/module-functions"]
   develop --> test-design
   develop --> code-style
   develop --> prune
@@ -39,6 +41,7 @@ graph TD
   clarify --> code-map
   reuse --> code-map
   review --> reuse
+  review --> modfn
   review --> test-design
   review --> code-style
   review --> prune
