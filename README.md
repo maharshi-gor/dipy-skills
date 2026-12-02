@@ -11,11 +11,13 @@ skills/
   clarify/SKILL.md                   top-level, invokes code-map
   code-map/SKILL.md                  top-level, invokes nothing (does work, no deps)
   code-style/SKILL.md                top-level, invokes nothing (rules + style commands)
-  develop/SKILL.md                   top-level, invokes clarify develop/reuse develop/module-functions test-design code-style prune check-tutorials api-changes code-map
+  laconic-docstrings/SKILL.md        top-level, invokes nothing
+  develop/SKILL.md                   top-level, invokes clarify develop/reuse develop/module-functions develop/public-api test-design code-style prune laconic-docstrings check-tutorials api-changes code-map
   develop/reuse/SKILL.md             nested in develop, invokes code-map
-  develop/module-functions/SKILL.md  nested in develop, invokes nothing
+  develop/module-functions/SKILL.md  nested in develop, invokes develop/public-api
+  develop/public-api/SKILL.md        nested in develop, invokes nothing
   prune/SKILL.md                     top-level, invokes nothing
-  review/SKILL.md                    top-level, invokes develop/reuse develop/module-functions test-design code-style prune check-tutorials api-changes
+  review/SKILL.md                    top-level, invokes develop/reuse develop/module-functions develop/public-api test-design code-style laconic-docstrings prune check-tutorials api-changes
   test-design/SKILL.md               top-level, invokes nothing
   pr-prepare/SKILL.md                top-level, invokes review pr-prepare/commit-style
   pr-prepare/commit-style/SKILL.md   nested in pr-prepare, info-only
@@ -32,18 +34,23 @@ graph TD
   develop --> clarify
   develop --> reuse["develop/reuse"]
   develop --> modfn["develop/module-functions"]
+  develop --> pubapi["develop/public-api"]
   develop --> test-design
   develop --> code-style
   develop --> prune
+  develop --> laconic-docstrings
   develop --> check-tutorials
   develop --> api-changes
   develop --> code-map
   clarify --> code-map
   reuse --> code-map
+  modfn --> pubapi
   review --> reuse
   review --> modfn
+  review --> pubapi
   review --> test-design
   review --> code-style
+  review --> laconic-docstrings
   review --> prune
   review --> check-tutorials
   review --> api-changes

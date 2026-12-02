@@ -7,7 +7,7 @@ metadata:
 
 # Prune
 
-Duplicated logic belongs to `reuse`, not here.
+Duplicated logic belongs to `reuse` and docstring wording to `laconic-docstrings`, not here.
 
 ## Mode
 `apply` (from `develop`, or asked to prune): delete, then rerun the changed modules' tests unless the caller does next. `report` (from `review`, or asked to assess): never edit.
@@ -19,7 +19,7 @@ Duplicated logic belongs to `reuse`, not here.
 4. Remove a unit no requirement needs, or one that is:
    - a parameter or code path no caller or requirement uses, or a once-called helper that only forwards;
    - validation or try/except for a state callers cannot produce (public `ValueError` checks stay);
-   - an unused import, variable or branch, commented-out code, a comment restating code, a Note over 2 lines;
+   - an unused import, variable or branch, commented-out code, a comment restating code;
    - a test repeating another's assertion or asserting wiring;
    - reformatting or refactoring outside REQS.
 5. Keep tutorial edits from `check-tutorials` and entries from `api-changes`; they serve the requirement they document.
