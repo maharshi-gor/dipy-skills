@@ -12,12 +12,14 @@ skills/
   code-map/SKILL.md                  top-level, invokes nothing (does work, no deps)
   code-style/SKILL.md                top-level, invokes nothing (rules + style commands)
   laconic-docstrings/SKILL.md        top-level, invokes nothing
-  develop/SKILL.md                   top-level, invokes clarify develop/reuse develop/module-functions develop/public-api test-design code-style prune laconic-docstrings check-tutorials api-changes code-map
+  no-obvious-comments/SKILL.md       top-level, invokes nothing
+  develop/SKILL.md                   top-level, invokes clarify develop/reuse develop/module-functions develop/public-api test-design code-style prune laconic-docstrings no-obvious-comments check-tutorials api-changes code-map
   develop/reuse/SKILL.md             nested in develop, invokes code-map
   develop/module-functions/SKILL.md  nested in develop, invokes develop/public-api
   develop/public-api/SKILL.md        nested in develop, invokes nothing
   prune/SKILL.md                     top-level, invokes nothing
-  review/SKILL.md                    top-level, invokes develop/reuse develop/module-functions develop/public-api test-design code-style laconic-docstrings prune check-tutorials api-changes
+  review/SKILL.md                    top-level, invokes develop/reuse develop/module-functions develop/public-api review/placement test-design code-style laconic-docstrings no-obvious-comments prune check-tutorials api-changes
+  review/placement/SKILL.md          nested in review, invokes code-map
   test-design/SKILL.md               top-level, invokes nothing
   pr-prepare/SKILL.md                top-level, invokes review pr-prepare/commit-style
   pr-prepare/commit-style/SKILL.md   nested in pr-prepare, info-only
@@ -39,18 +41,22 @@ graph TD
   develop --> code-style
   develop --> prune
   develop --> laconic-docstrings
+  develop --> no-obvious-comments
   develop --> check-tutorials
   develop --> api-changes
   develop --> code-map
   clarify --> code-map
   reuse --> code-map
   modfn --> pubapi
+  placement --> code-map
   review --> reuse
   review --> modfn
   review --> pubapi
+  review --> placement["review/placement"]
   review --> test-design
   review --> code-style
   review --> laconic-docstrings
+  review --> no-obvious-comments
   review --> prune
   review --> check-tutorials
   review --> api-changes
