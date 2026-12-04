@@ -2,7 +2,9 @@
 
 Usage: python scripts/check_skills.py [skills_dir]
 Checks: frontmatter, name == folder, unique names, invokes targets exist and are
-named in the body, no cycles, every nested skill is invoked, max 40 lines.
+named in the body, no cycles, every nested skill is invoked, max 40 lines, profiles in
+skills/project/ share keys and sections, every $KEY and profile section a skill names
+exists, skills using them invoke project, SKIP names real skills.
 """
 
 import pathlib
@@ -14,6 +16,11 @@ import yaml
 NAME_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 FM_RE = re.compile(r"\A---\n(.*?)\n---\n(.*)\Z", re.S)
 MAX_LINES = 40
+PROFILE_DIR = "project"
+KEY_RE = re.compile(r"^\| `([A-Z][A-Z0-9_]*)` \| (.+) \|$", re.M)
+SECTION_RE = re.compile(r"^## (\S+)$", re.M)
+REF_RE = re.compile(r"\$([A-Z][A-Z0-9_]*)")
+SECTION_REF_RE = re.compile(r"the profile's `([a-z0-9-]+)` section")
 
 
 def load(root):
@@ -89,6 +96,45 @@ def check(skills):
     return errors
 
 
+def load_profiles(root):
+    profiles = {}
+    for f in sorted(p for p in (root / PROFILE_DIR).glob("*.md") if p.name != "SKILL.md"):
+        text = f.read_text(encoding="utf-8").replace("\r\n", "\n")
+        profiles[f.name] = (dict(KEY_RE.findall(text)), set(SECTION_RE.findall(text)))
+    return profiles
+
+
+def check_profiles(skills, profiles):
+    if not profiles:
+        return []
+    errors = []
+    (ref_name, (ref_keys, ref_sections)), *rest = profiles.items()
+    for name, (keys, sections) in rest:
+        for k in sorted(set(keys) ^ set(ref_keys)):
+            errors.append(f"{PROFILE_DIR}/{name}: key {k} must be in both {name} and {ref_name}")
+        for s in sorted(sections ^ ref_sections):
+            errors.append(f"{PROFILE_DIR}/{name}: section '{s}' must be in both {name} and {ref_name}")
+    names = {s["name"] for s in skills.values()}
+    for s in sorted(ref_sections - names):
+        errors.append(f"{PROFILE_DIR}/{ref_name}: section '{s}' is not a skill name")
+    for name, (keys, _) in profiles.items():
+        for t in re.findall(r"`([^`]+)`", keys.get("SKIP", "")):
+            if t not in skills:
+                errors.append(f"{PROFILE_DIR}/{name}: SKIP names unknown skill '{t}'")
+    for key, s in skills.items():
+        if key == PROFILE_DIR:
+            continue
+        refs = set(REF_RE.findall(s["body"]))
+        for r in sorted(refs - set(ref_keys)):
+            errors.append(f"{key}: ${r} is not a key in {PROFILE_DIR}/*.md")
+        for sec in sorted(set(SECTION_REF_RE.findall(s["body"])) - ref_sections):
+            errors.append(f"{key}: profile section '{sec}' does not exist")
+        uses = refs or SECTION_REF_RE.search(s["body"])
+        if uses and PROFILE_DIR not in s["invokes"]:
+            errors.append(f"{key}: uses project values but does not invoke '{PROFILE_DIR}'")
+    return errors
+
+
 def show(skills, key, depth):
     print("  " * depth + key)
     for t in skills[key]["invokes"]:
@@ -100,13 +146,15 @@ def main():
     root = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else default
     skills, errors = load(root)
     errors += check(skills)
+    profiles = load_profiles(root)
+    errors += check_profiles(skills, profiles)
     if errors:
         for e in errors:
             print("ERROR", e)
         return 1
     for key in sorted(k for k in skills if "/" not in k):
         show(skills, key, 0)
-    print(f"OK {len(skills)} skills")
+    print(f"OK {len(skills)} skills, {len(profiles)} profiles")
     return 0
 
 

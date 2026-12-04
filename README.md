@@ -6,24 +6,30 @@ Small [agentskills.io](https://agentskills.io/specification) skills. Each one de
 
 ```
 skills/
-  api-changes/SKILL.md               top-level, invokes nothing
-  check-tutorials/SKILL.md           top-level, invokes nothing
-  clarify/SKILL.md                   top-level, invokes code-map
+  api-changes/SKILL.md               top-level, invokes project
+  check-tutorials/SKILL.md           top-level, invokes project
+  clarify/SKILL.md                   top-level, invokes project code-map
   code-map/SKILL.md                  top-level, invokes nothing (does work, no deps)
-  code-style/SKILL.md                top-level, invokes nothing (rules + style commands)
+  code-style/SKILL.md                top-level, invokes project (rules + style commands)
+  graphics/SKILL.md                  top-level, invokes project shaders gpu-performance visual-check (FURY only)
+  gpu-performance/SKILL.md           top-level, invokes project (FURY only)
   laconic-docstrings/SKILL.md        top-level, invokes nothing
-  no-obvious-comments/SKILL.md       top-level, invokes nothing
-  develop/SKILL.md                   top-level, invokes clarify develop/reuse develop/module-functions develop/public-api test-design code-style prune laconic-docstrings no-obvious-comments check-tutorials api-changes code-map
+  no-obvious-comments/SKILL.md       top-level, invokes project
+  project/SKILL.md                   top-level, info-only; dipy.md and fury.md hold per-project values
+  shaders/SKILL.md                   top-level, invokes project (FURY only)
+  visual-check/SKILL.md              top-level, invokes project (FURY only)
+  develop/SKILL.md                   top-level, invokes project clarify develop/reuse develop/module-functions develop/public-api test-design code-style prune laconic-docstrings no-obvious-comments check-tutorials api-changes graphics code-map
   develop/reuse/SKILL.md             nested in develop, invokes code-map
   develop/module-functions/SKILL.md  nested in develop, invokes develop/public-api
-  develop/public-api/SKILL.md        nested in develop, invokes nothing
+  develop/public-api/SKILL.md        nested in develop, invokes project
   prune/SKILL.md                     top-level, invokes nothing
-  review/SKILL.md                    top-level, invokes develop/reuse develop/module-functions develop/public-api review/placement test-design code-style laconic-docstrings no-obvious-comments prune check-tutorials api-changes
-  review/placement/SKILL.md          nested in review, invokes code-map
-  test-design/SKILL.md               top-level, invokes nothing
+  review/SKILL.md                    top-level, invokes project develop/reuse develop/module-functions develop/public-api review/placement test-design code-style laconic-docstrings no-obvious-comments prune check-tutorials api-changes graphics
+  review/placement/SKILL.md          nested in review, invokes project code-map
+  test-design/SKILL.md               top-level, invokes project test-design/render-tests
+  test-design/render-tests/SKILL.md  nested in test-design, invokes project (FURY only)
   pr-prepare/SKILL.md                top-level, invokes review pr-prepare/commit-style
-  pr-prepare/commit-style/SKILL.md   nested in pr-prepare, info-only
-  pr-submit/SKILL.md                 top-level, invokes pr-prepare pr-prepare/commit-style
+  pr-prepare/commit-style/SKILL.md   nested in pr-prepare, info-only (reads project values)
+  pr-submit/SKILL.md                 top-level, invokes project pr-prepare pr-prepare/commit-style
 templates/SKILL.md
 scripts/check_skills.py
 README.md
@@ -33,6 +39,7 @@ README.md
 
 ```mermaid
 graph TD
+  develop --> project
   develop --> clarify
   develop --> reuse["develop/reuse"]
   develop --> modfn["develop/module-functions"]
@@ -44,7 +51,9 @@ graph TD
   develop --> no-obvious-comments
   develop --> check-tutorials
   develop --> api-changes
+  develop --> graphics
   develop --> code-map
+  clarify --> project
   clarify --> code-map
   reuse --> code-map
   modfn --> pubapi
@@ -60,6 +69,21 @@ graph TD
   review --> prune
   review --> check-tutorials
   review --> api-changes
+  review --> graphics
+  review --> project
+  graphics --> project
+  graphics --> shaders
+  graphics --> gpu-performance
+  graphics --> visual-check
+  test-design --> render-tests["test-design/render-tests"]
+  api-changes --> project
+  check-tutorials --> project
+  code-style --> project
+  no-obvious-comments --> project
+  pubapi --> project
+  placement --> project
+  commit-style --> project
+  pr-submit --> project
   pr-prepare --> review
   pr-prepare --> commit-style["pr-prepare/commit-style (info)"]
   pr-submit --> pr-prepare
@@ -77,7 +101,8 @@ graph TD
    - Nested target: "read `<path>/SKILL.md`", where the path is relative to this skill's folder.
    - Skills with empty `invokes` leave the section out.
 6. Folder name equals `name`. Names are unique across the whole tree.
-7. Each `SKILL.md` is at most 40 lines. There are no invoke cycles, and every nested skill is invoked by at least one skill. `scripts/check_skills.py` enforces rules 4-7.
+7. Each `SKILL.md` is at most 40 lines. There are no invoke cycles, and every nested skill is invoked by at least one skill. `scripts/check_skills.py` enforces rules 4-8.
+8. Project-specific values live in `skills/project/<pkg>.md`: a key table referenced in skills as `$KEY`, and `## <skill>` sections referenced as "the profile's `<skill>` section". Every profile has the same keys and sections (`none` when nothing applies). A skill using either invokes `project`. `SKIP` lists skill paths a project does not use.
 
 ## Add a skill
 

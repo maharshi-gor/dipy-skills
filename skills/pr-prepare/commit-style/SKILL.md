@@ -1,15 +1,18 @@
 ---
 name: commit-style
-description: Commit message rules with the CODE prefix list, summary length and tone. Use when writing or checking a commit message or PR title.
+description: Commit message rules with the CODE prefix list, summary length and tone for DIPY and FURY. Use when writing or checking a commit message or PR title.
 metadata:
-  invokes: ""
+  invokes: project
 ---
 
 # Commit style
 
-Info only. Nothing to run.
+Info only. Nothing to run besides `project`.
 
-Format: `CODE: Summary`. Imperative mood, capital letter after the colon, at most 72 chars, no trailing period, never just an issue number.
+## Invokes
+- `project` (invoke skill `project`): for `$COMMIT_LEN` and `$COMMIT_CODES_EXTRA`.
+
+Format: `CODE: Summary`. Imperative mood, capital letter after the colon, $COMMIT_LEN, no trailing period, never just an issue number.
 
 | CODE | Use for |
 | - | - |
@@ -23,6 +26,8 @@ Format: `CODE: Summary`. Imperative mood, capital letter after the colon, at mos
 | DOC | documentation |
 | TEST | tests |
 | STYLE | formatting, whitespace |
+
+Extra codes for this project: $COMMIT_CODES_EXTRA.
 
 Body is optional: at most 2 short lines saying why. No AI trailers, no emoji.
 
